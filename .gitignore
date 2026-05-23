@@ -1,0 +1,16 @@
+# Secrets — never commit these
+binance_keys.json
+binance_key.pem
+.netlify_token
+*.env
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime data (auto-generated)
+data.json
+trade_history.json

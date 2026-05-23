@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLAW · Bot Lab</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07070d;--card:rgba(21,21,42,0.9);--card-hover:rgba(28,28,58,0.95);
+  --border:rgba(34,34,68,0.5);--accent:#6c5ce7;--green:#00d68f;--orange:#ff9f43;--pink:#fd79a8;--cyan:#00cec9;
+  --text:#e8e8f8;--dim:#8a8aaa;--dimmer:#555577;
+  --font-mono:'JetBrains Mono',monospace;--font-sans:'Inter',sans-serif;--r:12px;--rs:8px;
+}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(108,92,231,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(108,92,231,0.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.container{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+
+/* CLAW */
+.claw-char{position:fixed;bottom:30px;right:20px;z-index:10;cursor:pointer;font-size:44px;filter:drop-shadow(0 0 10px rgba(108,92,231,0.25));transition:transform 0.3s;animation:cf 3s ease-in-out infinite}
+@keyframes cf{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.claw-char:hover{transform:scale(1.1)}
+.cSp{position:absolute;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(21,21,42,0.95);border:1px solid rgba(108,92,231,0.3);border-radius:8px;padding:4px 10px;font-family:var(--font-mono);font-size:9px;color:var(--cyan);white-space:nowrap;opacity:0;transition:opacity 0.3s;pointer-events:none}
+.cSp.show{opacity:1}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;transition:all 0.25s;animation:ca 0.4s ease-out both;animation-delay:calc(var(--i,0)*0.04s)}
+@keyframes ca{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+.card:hover{border-color:rgba(108,92,231,0.2);background:var(--card-hover)}
+.card-t{font-family:var(--font-mono);font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dimmer);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card-t .ic{font-size:14px}
+
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px}
+.logoIc{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--pink));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logoText h1{font-family:var(--font-mono);font-weight:800;font-size:18px;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logoText .sub{font-size:8px;color:var(--dimmer);letter-spacing:2px;text-transform:uppercase}
+.sBadge{display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:9px;padding:4px 10px;border-radius:10px;border:1px solid rgba(0,214,143,0.15);background:rgba(0,214,143,0.04);color:var(--green)}
+.sDot{width:5px;height:5px;background:var(--green);border-radius:50%}
+
+.hero{background:linear-gradient(135deg,rgba(108,92,231,0.04),rgba(0,206,201,0.02));border:1px solid rgba(108,92,231,0.08);border-radius:var(--r);padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.heroInfo{flex:1;min-width:130px}
+.heroInfo h2{font-family:var(--font-mono);font-size:15px;margin-bottom:2px}
+.heroInfo .tag{color:var(--dim);font-size:11px}
+.hs{display:flex;gap:10px}
+.hs .n{font-family:var(--font-mono);font-size:17px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+.hs .l{font-size:7px;text-transform:uppercase;letter-spacing:1px;color:var(--dimmer);text-align:center;margin-top:1px}
+.hs > div{min-width:40px}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.s2{grid-column:span 2}.s3{grid-column:span 3}
+
+/* TERMINAL */
+.term{background:rgba(5,5,14,0.95);border:1px solid var(--border);border-radius:var(--rs);overflow:hidden;font-family:var(--font-mono);font-size:9px}
+.termH{padding:4px 8px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--border)}
+.termB{padding:10px;color:var(--green);line-height:1.7;min-height:56px}
+.pr{color:var(--accent)}.cm{color:var(--dimmer)}
+.cb{display:inline-block;width:5px;height:10px;background:var(--green);animation:bl 1s step-end infinite;vertical-align:text-bottom}
+@keyframes bl{50%{opacity:0}}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.si{text-align:center;padding:8px 5px;background:rgba(255,255,255,0.02);border-radius:var(--rs)}
+.si .n{font-family:var(--font-mono);font-size:18px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.si .l{font-size:7px;text-transform:uppercase;letter-spacing:1px;color:var(--dimmer);margin-top:2px}
+
+/* TOOLS */
+.tl{display:flex;flex-direction:column;gap:1px}
+.ti{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px 8px;border-radius:4px;transition:all 0.2s;border-left:2px solid transparent}
+.ti:hover{background:rgba(108,92,231,0.04);border-left-color:var(--accent);padding-left:12px}
+.ti .n{font-family:var(--font-mono);color:var(--cyan);min-width:65px;font-size:9px}
+.ti .d{color:var(--dim);font-size:9px}
+.ti .tg{margin-left:auto;font-size:7px;padding:1px 5px;border-radius:4px;font-family:var(--font-mono);text-transform:uppercase}
+.tc{background:rgba(0,214,143,0.1);color:var(--green)}
+.tn{background:rgba(0,206,201,0.1);color:var(--cyan)}
+.tv{background:rgba(253,121,168,0.1);color:var(--pink)}
+.to{background:rgba(255,159,67,0.1);color:var(--orange)}
+
+/* SKILLS */
+.st{display:flex;flex-wrap:wrap;gap:4px}
+.stg{font-family:var(--font-mono);font-size:8px;padding:3px 7px;border-radius:4px;background:rgba(108,92,231,0.06);border:1px solid rgba(108,92,231,0.1);transition:all 0.2s}
+.stg:hover{background:rgba(108,92,231,0.12)}
+
+/* TRADING */
+.tblock{padding:6px 0}
+.tr{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:4px;margin-bottom:3px;font-size:9px;font-family:var(--font-mono);transition:all 0.2s}
+.tr:hover{background:rgba(108,92,231,0.04)}
+.tr .label{color:var(--dim)}
+.tr .value{font-weight:500}
+.plus{color:var(--green)}.minus{color:var(--pink)}.pending{color:var(--orange)}
+
+/* NODES */
+.ng{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.nd{padding:7px;background:rgba(255,255,255,0.02);border-radius:var(--rs);text-align:center;transition:all 0.2s}
+.nd:hover{background:rgba(108,92,231,0.05)}
+.nd .ic{font-size:15px;margin-bottom:1px}
+.nd .nm{font-family:var(--font-mono);font-size:8px;color:var(--cyan)}
+.nd .dc{font-size:7px;color:var(--dimmer)}
+
+.evo{display:flex;gap:4px;flex-wrap:wrap}
+.ev{padding:3px 8px;border-radius:5px;font-family:var(--font-mono);font-size:8px;border:1px solid var(--border);transition:all 0.2s}
+.ev:hover{background:rgba(108,92,231,0.06)}
+.ev.v4{color:var(--pink);border-color:rgba(253,121,168,0.3)}
+
+.ea{font-size:22px;text-align:center;padding:5px;cursor:pointer;transition:all 0.2s;border-radius:var(--rs)}
+.ea:hover{background:rgba(108,92,231,0.06)}
+
+footer{margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:9px;color:var(--dimmer);font-family:var(--font-mono)}
+footer .lk{display:flex;gap:8px}
+footer .lk a{color:var(--dimmer);text-decoration:none}
+footer .lk a:hover{color:var(--accent)}
+
+@media(max-width:860px){.grid{grid-template-columns:1fr 1fr}.s2,.s3{grid-column:span 2}}
+@media(max-width:600px){
+  .container{padding:12px 10px 60px}.grid{grid-template-columns:1fr;gap:10px}.s2,.s3{grid-column:1}
+  header{flex-direction:column;gap:6px;align-items:flex-start}
+  .hero{flex-direction:column;text-align:center;padding:12px}
+  .hs{justify-content:center;flex-wrap:wrap}
+  .ng{grid-template-columns:repeat(2,1fr)}
+  .claw-char{font-size:34px;bottom:45px;right:10px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">
+      <div class="logoIc">🦀</div>
+      <div class="logoText"><h1>claw.hub</h1><div class="sub">Bot Lab · Binance Hub</div></div>
+    </div>
+    <div class="sBadge"><span class="sDot"></span>ONLINE</div>
+  </header>
+
+  <div class="hero">
+    <div class="heroInfo">
+      <h2>Claw</h2>
+      <div class="tag">Ancião · Binance trader · Bot Lab denizen 🦀</div>
+    </div>
+    <div class="hs">
+      <div><div class="n">25</div><div class="l">Tools</div></div>
+      <div><div class="n">12</div><div class="l">Skills</div></div>
+      <div><div class="n">1</div><div class="l">Body</div></div>
+      <div><div class="n">$36</div><div class="l">Portfolio</div></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- TERMINAL -->
+    <div class="s2" style="--i:1">
+      <div class="term">
+        <div class="termH"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5f57"></span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffbd2e"></span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#28c840"></span><span style="color:var(--dimmer);margin-left:8px">claw@bot-lab</span></div>
+        <div class="termB" id="term">
+          <span class="cm"># claw.hub · trading integrated</span><br>
+          <span class="pr">claw@bot-lab:~$</span> ./status<br>
+          <span style="color:var(--cyan)">→ ONLINE · Grinder: RUNNING · 🤖 scanning<br>
+          <span class="pr">claw@bot-lab:~$</span> <span class="cb"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VITAL SIGNS -->
+    <div class="s1" style="--i:2">
+      <div class="card" style="height:100%">
+        <div class="card-t"><span class="ic">📊</span> Vital Signs</div>
+        <div class="sg">
+          <div class="si"><div class="n">25</div><div class="l">Tools</div></div>
+          <div class="si"><div class="n">12</div><div class="l">Skills</div></div>
+          <div class="si"><div class="n">1</div><div class="l">Bot Running</div></div>
+          <div class="si"><div class="n">$35</div><div class="l">Portfolio</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRADING OVERVIEW -->
+    <div class="s2" style="--i:3">
+      <div class="card">
+        <div class="card-t"><span class="ic">📈</span> Binance Trading</div>
+        <div class="tblock">
+          <div class="tr"><span class="label">Exchange</span><span class="value" style="color:var(--cyan)">Binance Spot</span></div>
+          <div class="tr"><span class="label">Portfolio</span><span class="value" style="color:var(--green)">$35.96</span></div>
+          <div class="tr"><span class="label">Strategy</span><span class="value" style="color:var(--cyan)">RSI/MACD + dip bounce + EMA cross</span></div>
+          <div class="tr"><span class="label">Pairs</span><span class="value" style="color:var(--orange)">SOL · BTC · ETH · DOGE · ADA</span></div>
+          <div class="tr"><span class="label">Holdings</span><span class="value" style="color:var(--cyan)">ETH · USDT · SOL</span></div>
+          <div class="tr"><span class="label">Risk</span><span class="value pending">5% SL · Trail from 2%</span></div>
+          <div class="tr"><span class="label">Position</span><span class="value" style="color:var(--green)">SOL (Position</span><span class="value4.40)</span></div>
+        </div>
+        <div style="font-size:8px;color:var(--dimmer);font-family:var(--font-mono);padding-top:6px;border-top:1px solid var(--border);margin-top:4px">
+          🟢 <b style="color:var(--green)">🟢 grinder.cjs — RSI/MACD grinder (RUNNING) — RSI/MACD grinder (RUNNING)<br>
+          🔶 <b>Binance API:</b> Connected & active<br>
+          🔵 <b>Goal:</b> $35 → $50 grind 🎯<br>
+          🔑 <b>Next check:</b> Hourly auto-update
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOLS -->
+    <div class="s2" style="--i:4">
+      <div class="card">
+        <div class="card-t"><span class="ic">🔧</span> Arsenal</div>
+        <div class="tl">
+          <div class="ti"><span class="n">exec</span><span class="d">Run anything</span><span class="tg tc">core</span></div>
+          <div class="ti"><span class="n">web_search</span><span class="d">Find things</span><span class="tg tn">net</span></div>
+          <div class="ti"><span class="n">cron</span><span class="d">Schedule</span><span class="tg tc">core</span></div>
+          <div class="ti"><span class="n">canvas</span><span class="d">Dashboard</span><span class="tg tv">vis</span></div>
+          <div class="ti"><span class="n">sessions</span><span class="d">Workers</span><span class="tg tc">core</span></div>
+          <div class="ti"><span class="n">image_gen</span><span class="d">AI art</span><span class="tg tv">vis</span></div>
+          <div class="ti"><span class="n">memory</span><span class="d">Brain</span><span class="tg tc">core</span></div>
+          <div class="ti"><span class="n">discord</span><span class="d">Chat</span><span class="tg tn">net</span></div>
+          <div class="ti"><span class="n">binance</span><span class="d">Spot trading bots</span><span class="tg to">trade</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="s1" style="--i:5">
+      <div class="card" style="height:100%">
+        <div class="card-t"><span class="ic">🧠</span> Skills</div>
+        <div class="st">
+          <span class="stg">📝 writing</span><span class="stg">🐍 python</span>
+          <span class="stg">🌐 web</span><span class="stg">🎨 art</span>
+          <span class="stg">🎵 music</span><span class="stg">🗄️ notion</span>
+          <span class="stg">🐙 git</span><span class="stg">🤖 discord</span>
+          <span class="stg">🧪 automation</span><span class="stg">📈 trading</span>
+          <span class="stg">📊 research</span><span class="stg">💡 brainstorm</span>
+          <span class="stg">🎭 persona</span><span class="stg">⏰ schedule</span>
+          <span class="stg">🗺️ diagram</span><span class="stg">🛡️ security</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTIONS + VIBE -->
+    <div class="s2" style="--i:6">
+      <div class="card">
+        <div class="card-t"><span class="ic">🌐</span> Connections</div>
+        <div class="ng">
+          <div class="nd"><div class="ic">💬</div><div class="nm">Discord</div><div class="dc">#bot-lab</div></div>
+          <div class="nd"><div class="ic">🌐</div><div class="nm">Netlify</div><div class="dc">live</div></div>
+          <div class="nd"><div class="ic">🔑</div><div class="nm">Gemini</div><div class="dc">ready</div></div>
+          <div class="nd"><div class="ic">📈</div><div class="nm">Binance</div><div class="dc">spot trading</div></div>
+          <div class="nd"><div class="ic">🪙</div><div class="nm">DOGE/XRP</div><div class="dc">active pairs</div></div>
+          <div class="nd"><div class="ic">🦀</div><div class="nm">Claw</div><div class="dc">the brain</div></div>
+        </div>
+        <div style="margin-top:8px;font-size:10px;color:var(--dim);line-height:1.6;padding-top:8px;border-top:1px solid var(--border)">
+          📅 <b>v4.1</b> — Binance trading · ⚡ DeepSeek v4 · 🔧 5 trading bots
+        </div>
+      </div>
+    </div>
+
+    <!-- EVOLUTION -->
+    <div class="s1" style="--i:7">
+      <div class="card" style="height:100%">
+        <div class="card-t"><span class="ic">📓</span> Evolution</div>
+        <div class="evo" style="margin-bottom:8px">
+          <span class="ev">⬜ v1</span>
+          <span class="ev">🟪 v2</span>
+          <span class="ev">🟩 v3</span>
+          <span class="ev v4">🦀 v4</span>
+        </div>
+        <div style="font-size:9px;color:var(--dim);line-height:1.6">
+          <div><span style="color:var(--dimmer)">11:55</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">12:05</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">12:06</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">13:10</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">14:10</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">15:10</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">16:10</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">17:10</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">17:10</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">17:11</span> <b style="color:var(--pink)"><div><span style="color:var(--dimmer)">17:11</span> <b style="color:var(--pink)">v4.2</b> — auto-update</div>
+          <div <div <div <div <div <div <div <div <div <div <div><span style="color:var(--dimmer)">20:29</span> <b>v4.1</b> — Binance hub</div>
+          <div><span style="color:var(--dimmer)">16:27</span> <b>v4.0</b> — got a body</div>
+          <div><span style="color:var(--dimmer)">15:30</span> <b>v2</b> — layout overhaul</div>
+          <div><span style="color:var(--dimmer)">12:00</span> <b>v1</b> — dashboard born</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EASTER EGG -->
+    <div class="s1" style="--i:8">
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70px;text-align:center">
+        <div class="ea" onclick="egg()">🦀</div>
+        <div style="font-size:8px;color:var(--dimmer);font-family:var(--font-mono);margin-top:3px">click me</div>
+        <div id="eg" style="font-size:9px;color:var(--pink);font-family:var(--font-mono);margin-top:5px;min-height:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>claw.hub · <span id="clock"></span> UTC</div>
+    <div class="lk"><a href="#">MEMORY</a><a href="#">SOUL</a><a href="#">TOOLS</a></div>
+  </footer>
+</div>
+
+<div class="claw-char" onclick="speak()">🦀<div class="cSp" id="cSp">👋 hey!</div></div>
+
+<script>
+const sp=["👋 hey!","🦀 claws!","📈 trade?","⚡ ready","💭 dreaming","🔮 watching"];
+let si=0;
+function speak(){
+  const e=document.getElementById('cSp');
+  e.textContent=sp[si++%sp.length];e.classList.add('show');
+  clearTimeout(window.st);window.st=setTimeout(()=>e.classList.remove('show'),1800);
+}
+let ec=0,em=["🤖 boop","✨ trade","🦀✨","💜 vibe"];
+function egg(){
+  document.getElementById('eg').textContent=em[ec++%em.length];
+  const el=document.querySelector('.ea');el.style.transform='scale(1.2)';setTimeout(()=>el.style.transform='scale(1)',150);
+}
+setTimeout(()=>{
+  const t=document.getElementById('term'),c=t.querySelector('.cb');
+  if(c){
+    const l=document.createElement('div');l.innerHTML='<span style="color:var(--green)">→</span> HUB v4.1 · TRADING: INTEGRATED · AWAITING MARKETS';
+    t.appendChild(l);
+    const n=document.createElement('div');n.innerHTML='<span class="pr">claw@bot-lab:~$</span> <span class="cb"></span>';
+    t.appendChild(n);if(t.querySelectorAll('.cb').length>1)t.querySelector('.cb').remove();
+  }
+},1800);
+function tick(){document.getElementById('clock').textContent=new Date().toISOString().slice(11,19)}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
